@@ -20,4 +20,5 @@
 ## 文件
 
 - `docs/ARCHITECTURE.md`：模組分工與介面
+- `docs/APP-PLAN.md`：PWA 與 Capacitor 上架方案比較
 - `docs/data-research.md`：天氣 API 比較、天氣代碼分類、地標資料與來源

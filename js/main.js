@@ -196,3 +196,8 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
   if (current) frameCamera(current.meta.id);
 });
+
+// PWA：可加到主畫面、離線開啟
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
