@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>日本行天氣地球｜天際天氣</title>
+  <meta name="description" content="在 3D 地球上看日本中部與北陸各城市的天氣預報、歷年同期氣候和穿著建議。">
+  <meta name="theme-color" content="#0f1d35">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/trip.css">
+  <script type="importmap">
+  { "imports": { "three": "./vendor/three/three.module.js",
+                 "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body class="trip">
+  <div id="globe" aria-hidden="true"></div>
+  <div id="pins" aria-hidden="true"></div>
+
+  <button type="button" class="map-btn glass" id="earth-btn" hidden>看整顆地球</button>
+
+  <main class="panel glass" id="panel">
+    <header class="panel-head">
+      <a class="home" href="./index.html">天際天氣</a>
+      <h1>日本行天氣地球</h1>
+      <div class="modes" role="group" aria-label="要看哪種資料">
+        <button type="button" data-mode="forecast" aria-pressed="true">未來 16 天</button>
+        <button type="button" data-mode="trip" aria-pressed="false">旅行當天</button>
+      </div>
+    </header>
+    <div class="panel-body" id="body" aria-live="polite"></div>
+    <footer class="panel-foot">
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>
+      <details>
+        <summary>地圖與資料說明</summary>
+        <p>地形高度放大 5 倍，顏色只代表海拔，不代表積雪。穿著建議依體感溫度推估，僅供參考。</p>
+        <p>海岸線與縣界：Natural Earth。地形：Terrain Tiles on AWS（SRTM 與 GMTED2010 由 U.S. Geological Survey 提供，ETOPO1 由 NOAA 提供）。</p>
+      </details>
+    </footer>
+  </main>
+
+  <noscript><p class="noscript">此網頁需要啟用 JavaScript 才能顯示 3D 地球。</p></noscript>
+  <script type="module" src="./js/trip/main.js"></script>
+</body>
+</html>

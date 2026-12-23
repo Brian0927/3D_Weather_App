@@ -1,0 +1,159 @@
+/* 日本行天氣地球（japan.html），沿用 style.css 的變數、.glass 與按鈕基礎樣式 */
+.trip {
+  --climate: #a9d3f5;
+  background: radial-gradient(120% 90% at 60% 30%, #1d3a63 0%, #0f1d35 55%, #0a1426 100%);
+}
+#globe { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+#globe:active { cursor: grabbing; }
+#globe canvas { display: block; width: 100%; height: 100%; }
+#pins { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.no-globe #globe, .no-globe #pins { display: none; }
+
+/* ── 地圖標籤 ── */
+.pin {
+  position: absolute; left: 0; top: 0;
+  pointer-events: auto;
+  display: flex; flex-direction: column;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: rgba(12, 24, 44, 0.74);
+  font-size: 13px; line-height: 1.25; white-space: nowrap;
+}
+.pin::after { content: ""; position: absolute; inset: -5px -26px -5px -5px; }   /* 觸控區含天氣模型 */
+.pin[hidden] { display: none; }
+.pin[data-side="right"] { transform: translate(18px, -50%); }
+.pin[data-side="right"]::after { inset: -5px -5px -5px -30px; }
+.pin[data-side="left"] { transform: translate(calc(-100% - 18px), -50%); text-align: right; }
+.pin[data-side="top"] { transform: translate(-50%, calc(-100% - 20px)); }
+.pin[data-side="top"]::after { inset: -5px -5px -36px; }
+.pin[data-side="bottom"] { transform: translate(-50%, 38px); }
+.pin[data-side="bottom"]::after { inset: -52px -5px -5px; }
+.pin[data-side="bottom"][aria-pressed="true"] { transform: translate(-50%, 54px); }
+.pin-name { font-weight: 700; }
+.pin-temp { font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.pin-temp:empty { display: none; }
+.pin.is-ghost { outline: 1px dashed rgba(169, 211, 245, 0.7); outline-offset: -1px; }
+.pin.is-ghost .pin-temp { color: var(--climate); }
+.pin[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); z-index: 1; }
+.pin[aria-pressed="true"] .pin-temp { color: inherit; }
+.pin-cluster { font-weight: 700; padding: 8px 12px; }
+
+.map-btn {
+  position: fixed; z-index: 2;
+  top: calc(var(--sat) + var(--pad)); right: calc(var(--sar) + var(--pad));
+  min-height: 44px; padding: 0 16px; border-radius: 999px;
+  font-size: 14px; font-weight: 600;
+}
+.map-btn[hidden] { display: none; }
+
+/* ── 面板：手機是底部抽屜，桌機是左側欄 ── */
+.panel {
+  position: fixed; inset: auto 0 0 0;
+  height: 48dvh;
+  display: flex; flex-direction: column;
+  border-width: 1px 0 0;
+  border-radius: 20px 20px 0 0;
+  background: rgba(13, 25, 46, 0.8);
+  padding: 14px calc(16px + var(--sar)) calc(var(--sab) + 6px) calc(16px + var(--sal));
+}
+.panel.has-city { height: 56dvh; }
+.no-globe .panel { height: 100dvh; border-radius: 0; }
+.panel-head { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; flex: none; }
+.home { display: none; font-size: 14px; color: var(--text-dim); text-underline-offset: 3px; }
+.panel h1 { margin: 0; font-size: 18px; line-height: 1.3; }
+.modes { display: flex; border-radius: 10px; background: rgba(255, 255, 255, 0.1); padding: 3px; }
+.modes button { min-height: 38px; padding: 0 11px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.modes button[aria-pressed="true"] { background: var(--active-bg); color: var(--active-ink); }
+
+.panel-body { flex: 1; min-height: 0; overflow-y: auto; margin: 10px -16px 0; padding: 0 16px 12px; font-size: 15px; line-height: 1.55; }
+.panel-body p { margin: 0; }
+.dim { color: var(--text-dim); font-size: 14px; }
+
+.panel-foot { flex: none; padding-top: 6px; font-size: 12px; color: var(--text-dim); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.panel-foot a { color: inherit; text-underline-offset: 2px; }
+.panel-foot a, .panel-foot summary { display: block; padding: 5px 0; }
+.panel-foot details[open] { flex-basis: 100%; order: 2; }
+.panel-foot summary { cursor: pointer; }
+.panel-foot details p { margin: 0 0 6px; line-height: 1.5; }
+
+/* ── 城市清單 ── */
+.cities { list-style: none; margin: 0 -8px; padding: 0; }
+.cities button {
+  width: 100%; min-height: 46px; padding: 0 8px; border-radius: 8px;
+  display: grid; grid-template-columns: 5em 1fr auto 5.4em; align-items: center; gap: 8px;
+  text-align: left;
+}
+.cities li + li { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.city-name { font-size: 16px; font-weight: 700; }
+.wx { font-size: 20px; line-height: 1; }
+.temps { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.temps .lo { color: #a8c8ee; }
+.temps .hi { font-weight: 700; margin-left: 4px; }
+.cities .dim:last-child { text-align: right; }
+
+/* ── 預報與歷年統計的區別：實心黃＝預報，虛線藍＝統計 ── */
+.tag { display: inline-block; padding: 1px 8px; border-radius: 5px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.tag-forecast { background: var(--accent); color: var(--accent-ink); }
+.tag-climate { border: 1px dashed var(--climate); color: var(--climate); }
+.key, .tagline { font-size: 14px; color: var(--text-dim); }
+.key { padding: 0 0 8px; }
+
+.date { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; margin: 2px 0 6px; }
+.date input {
+  font: inherit; font-size: 16px; color: var(--text); color-scheme: dark;
+  min-height: 44px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08);
+}
+.date input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.trip-date { padding-bottom: 8px; }
+
+.notice { padding: 14px 0; }
+.btn { margin-top: 10px; min-height: 44px; padding: 0 20px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+/* ── 單一城市 ── */
+.detail-head { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; column-gap: 12px; }
+.detail-head h2 { margin: 0; font-size: 26px; line-height: 1.25; grid-row: 1; }
+.detail-head .dim { grid-row: 1; grid-column: 2; }
+.back { grid-row: 1; grid-column: 3; min-height: 44px; padding: 0 0 0 12px; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.now-line { padding-top: 4px; }
+.days { display: flex; gap: 2px; overflow-x: auto; margin: 10px -16px 0; padding: 0 16px 6px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.3) transparent; }
+.days button { flex: none; min-width: 66px; padding: 7px 4px; border-radius: 9px; display: grid; justify-items: center; gap: 5px; font-size: 13px; }
+.days .hi { margin-left: 0; }
+.days button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.18); }
+
+.headline { display: flex; align-items: center; gap: 14px; margin: 14px 0 8px; }
+.headline .wx { font-size: 46px; }
+.headline .when { font-weight: 600; }
+.headline .temps { font-size: 32px; line-height: 1.15; display: block; text-align: left; }
+.headline.is-climate .wx { opacity: 0.65; }
+.facts { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+
+.outfit { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.outfit h3 { margin: 0; font-size: 18px; }
+.outfit-title { color: var(--accent); font-weight: 600; }
+.outfit dl { margin: 8px 0; }
+.outfit dl div { display: grid; grid-template-columns: 3.4em 1fr; padding: 5px 0; }
+.outfit dt { color: var(--text-dim); }
+.outfit dd { margin: 0; font-weight: 600; }
+.outfit .dim + .dim { margin-top: 4px; }
+
+@media (min-width: 900px) {
+  .panel {
+    inset: 0 auto 0 0; width: 400px; height: auto;
+    border-width: 0 1px 0 0; border-radius: 0; padding: 22px 24px 12px;
+  }
+  .no-globe .panel, .panel.has-city { height: auto; }
+  .panel-head { grid-template-columns: 1fr; }
+  .home { display: block; }
+  .panel h1 { font-size: 26px; margin-bottom: 10px; }
+  .modes button { flex: 1; }
+  .panel-body { margin: 16px -24px 0; padding: 0 24px 12px; }
+  .days { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
+  .days button { flex: 1 0 23%; }
+  .cities button:hover, .days button:hover { background: rgba(255, 255, 255, 0.1); }
+}
+/* 橫向手機：抽屜改放左邊 */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
+  .panel { inset: 0 auto 0 0; width: 46vw; height: auto; border-radius: 0; }
+  .panel.has-city { height: auto; }
+}
